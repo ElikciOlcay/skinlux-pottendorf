@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 import { EmailService, VoucherEmailData } from '@/lib/email';
+import { isVoucherPromoActive, getVoucherValueWithBonus } from '@/lib/voucher-promo';
 
 // Server-side Supabase client mit Service Role Key
 function createSupabaseAdmin() {
@@ -235,10 +236,16 @@ export async function POST(request: NextRequest) {
             voucherData.valid_until = expiryDate.toISOString();
         }
 
+        // Gutschein-Aktion: Bei Online-Bestellungen im Aktionszeitraum wird der Bonus
+        // auf den Gutscheinwert aufgeschlagen. Der Kunde überweist den gewählten Betrag.
+        const paidAmount = Number(voucherData.amount);
+        const promoApplied = !isAdminCreated && isVoucherPromoActive();
+        const voucherValue = promoApplied ? getVoucherValueWithBonus(paidAmount) : paidAmount;
+
         // Erstelle ein sauberes Voucher-Objekt mit nur den erforderlichen Feldern
         const cleanVoucherData = {
             code: voucherData.code,
-            amount: voucherData.amount,
+            amount: voucherValue,
             sender_name: voucherData.sender_name,
             sender_email: voucherData.sender_email || null,
             sender_phone: voucherData.sender_phone || null,
@@ -256,7 +263,7 @@ export async function POST(request: NextRequest) {
             status: isAdminCreated ? 'active' : 'pending',        // Admin-Gutscheine sind sofort aktiv
             admin_created: isAdminCreated,                        // Markiere Admin-erstellte Gutscheine
             is_used: false,
-            remaining_amount: voucherData.amount  // Initial gleich dem Vollbetrag
+            remaining_amount: voucherValue  // Initial gleich dem Vollbetrag (inkl. Bonus)
         };
 
         // Einfügung in die Datenbank mit Admin-Client (umgeht RLS)
@@ -300,6 +307,7 @@ export async function POST(request: NextRequest) {
             const emailData: VoucherEmailData = {
                 voucherCode: voucher.code,
                 amount: voucher.amount,
+                paidAmount: promoApplied ? paidAmount : undefined,
                 senderName: voucher.sender_name,
                 senderEmail: voucher.sender_email,
                 senderPhone: voucher.sender_phone,
@@ -359,6 +367,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
             success: true,
             voucher,
+            paidAmount,
+            promoApplied,
             orderNumber,
             emailStatus: {
                 customer: customerEmailSuccess,

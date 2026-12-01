@@ -1,6 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { LISA_SYSTEM_PROMPT, LISA_KNOWLEDGE } from "@/lib/chat/knowledge-base";
 import { OPENING_HOURS_CHAT_TEXT } from "@/lib/business-info";
+import { VOUCHER_PROMO, getVoucherValueWithBonus, isVoucherPromoActive } from "@/lib/voucher-promo";
+
+// Aktuelle Gutschein-Aktion – wird pro Anfrage geprüft und endet automatisch.
+function getVoucherPromoChatText(): string {
+    if (!isVoucherPromoActive()) return "";
+    return `
+
+AKTUELLE GUTSCHEIN-AKTION (nur bis ${VOUCHER_PROMO.endLabel}):
+- Beim Online-Kauf eines Gutscheins unter /gutscheine legt Skinlux ${VOUCHER_PROMO.bonusPercent} % auf den Gutscheinwert drauf.
+- Beispiel: Man zahlt €100 und erhält einen Gutschein im Wert von €${getVoucherValueWithBonus(100)}.
+- Der Bonus wird automatisch gutgeschrieben. Weise bei Fragen zu Geschenken oder Gutscheinen aktiv darauf hin.`;
+}
 
 const ENHANCED_SYSTEM_PROMPT = `
 ${LISA_SYSTEM_PROMPT}
@@ -106,7 +118,7 @@ export async function POST(request: NextRequest) {
                 body: JSON.stringify({
                     model: "gpt-4o-mini",
                     messages: [
-                        { role: "system", content: ENHANCED_SYSTEM_PROMPT },
+                        { role: "system", content: ENHANCED_SYSTEM_PROMPT + getVoucherPromoChatText() },
                         ...conversationHistory
                     ],
                     temperature: 0.8,

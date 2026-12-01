@@ -12,6 +12,7 @@ import {
     christmasCountdownLabel,
     isChristmasActive,
 } from "@/lib/campaigns/weihnachten";
+import { VOUCHER_PROMO, getVoucherValueWithBonus, isVoucherPromoActive } from "@/lib/voucher-promo";
 
 interface ChristmasVoucherSectionProps {
     /** z. B. "Bischofshofen" – erscheint auf dem Gutschein und im Text. */
@@ -24,10 +25,12 @@ const AMOUNTS = [50, 100, 150];
 export default function ChristmasVoucherSection({ city }: ChristmasVoucherSectionProps) {
     const [active, setActive] = useState(false);
     const [countdown, setCountdown] = useState("");
+    const [promoActive, setPromoActive] = useState(false);
 
     useEffect(() => {
         setActive(isChristmasActive());
         setCountdown(christmasCountdownLabel());
+        setPromoActive(isVoucherPromoActive());
     }, []);
 
     if (!active) {
@@ -60,6 +63,14 @@ export default function ChristmasVoucherSection({ city }: ChristmasVoucherSectio
                                 >
                                     Weihnachten 2026
                                 </span>
+                                {promoActive ? (
+                                    <span
+                                        className="rounded-full px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.2em]"
+                                        style={{ backgroundColor: CHRISTMAS_THEME.berry, color: CHRISTMAS_THEME.cream }}
+                                    >
+                                        +{VOUCHER_PROMO.bonusPercent}% Bonus
+                                    </span>
+                                ) : null}
                                 {countdown ? (
                                     <span
                                         className="text-xs font-light uppercase tracking-widest"
@@ -81,6 +92,19 @@ export default function ChristmasVoucherSection({ city }: ChristmasVoucherSectio
                                 Studio in {city}. Betrag frei wählbar, schnell online bestellt.
                             </p>
 
+                            {promoActive ? (
+                                <p
+                                    className="mb-8 max-w-lg rounded-2xl px-5 py-4 text-base font-light leading-relaxed"
+                                    style={{ backgroundColor: `${CHRISTMAS_THEME.gold}26`, border: `1px solid ${CHRISTMAS_THEME.gold}66` }}
+                                >
+                                    <span className="font-normal" style={{ color: CHRISTMAS_THEME.goldSoft }}>
+                                        Nur bis {VOUCHER_PROMO.endLabel}:
+                                    </span>{" "}
+                                    Wir legen {VOUCHER_PROMO.bonusPercent}&nbsp;% auf jeden Gutschein drauf – Sie zahlen €100,
+                                    verschenken aber €{getVoucherValueWithBonus(100)}.
+                                </p>
+                            ) : null}
+
                             <div className="mb-8 flex flex-wrap gap-3">
                                 {AMOUNTS.map((amount) => (
                                     <Link
@@ -90,6 +114,11 @@ export default function ChristmasVoucherSection({ city }: ChristmasVoucherSectio
                                         style={{ borderColor: `${CHRISTMAS_THEME.gold}80` }}
                                     >
                                         € {amount}
+                                        {promoActive ? (
+                                            <span style={{ color: CHRISTMAS_THEME.goldSoft }}>
+                                                {" "}→ € {getVoucherValueWithBonus(amount)}
+                                            </span>
+                                        ) : null}
                                     </Link>
                                 ))}
                                 <Link
@@ -128,7 +157,7 @@ export default function ChristmasVoucherSection({ city }: ChristmasVoucherSectio
                         </div>
 
                         {/* Gutschein-Visual */}
-                        <VoucherCard city={city} />
+                        <VoucherCard city={city} promoActive={promoActive} />
                     </div>
                 </div>
             </div>
@@ -136,7 +165,7 @@ export default function ChristmasVoucherSection({ city }: ChristmasVoucherSectio
     );
 }
 
-function VoucherCard({ city }: { city: string }) {
+function VoucherCard({ city, promoActive }: { city: string; promoActive: boolean }) {
     return (
         <div className="relative mx-auto w-full max-w-md" style={{ perspective: "1200px" }}>
             <div
@@ -147,6 +176,15 @@ function VoucherCard({ city }: { city: string }) {
                 <div className="absolute inset-y-0 right-[22%] w-6" style={{ backgroundColor: CHRISTMAS_THEME.berry }} />
                 <div className="absolute inset-x-0 top-[38%] h-6" style={{ backgroundColor: CHRISTMAS_THEME.berry }} />
                 <Bow className="absolute right-[22%] top-[38%] h-20 w-20 -translate-y-1/2 translate-x-[calc(50%-12px)]" />
+                {promoActive ? (
+                    <div
+                        className="absolute bottom-5 right-5 flex h-16 w-16 rotate-12 flex-col items-center justify-center rounded-full shadow-lg md:h-20 md:w-20"
+                        style={{ backgroundColor: CHRISTMAS_THEME.gold, color: CHRISTMAS_THEME.pineDeep }}
+                    >
+                        <span className="text-lg font-semibold leading-none md:text-xl">+{VOUCHER_PROMO.bonusPercent}%</span>
+                        <span className="mt-0.5 text-[8px] uppercase tracking-[0.15em] md:text-[9px]">geschenkt</span>
+                    </div>
+                ) : null}
 
                 <div className="relative flex h-full flex-col justify-between p-6 md:p-7">
                     <span className="relative self-start">
@@ -161,7 +199,9 @@ function VoucherCard({ city }: { city: string }) {
                     </span>
                     <div>
                         <p className="text-[0.6rem] uppercase tracking-[0.35em] opacity-60">Geschenkgutschein</p>
-                        <p className="mt-1 text-4xl font-light md:text-5xl">€ 100</p>
+                        <p className="mt-1 text-4xl font-light md:text-5xl">
+                            € {promoActive ? getVoucherValueWithBonus(100) : 100}
+                        </p>
                         <p className="mt-1 text-xs font-light opacity-60">Skinlux Studio {city}</p>
                     </div>
                 </div>

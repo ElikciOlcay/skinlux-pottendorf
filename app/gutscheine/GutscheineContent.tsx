@@ -6,6 +6,8 @@ import ChristmasVoucherHint from "@/components/christmas/ChristmasVoucherHint";
 import { ArrowLeft, ArrowRight, Gift, Check, AlertCircle, Loader, Mail, MapPin, User, CreditCard } from "lucide-react";
 import { getCurrentSubdomain } from "@/lib/supabase";
 import { trackConversionEvent, ConversionEvents } from "@/lib/analytics";
+import { VOUCHER_PROMO, getVoucherValueWithBonus } from "@/lib/voucher-promo";
+import { useVoucherPromo } from "@/lib/useVoucherPromo";
 
 const voucherAmounts = [50, 100, 150, 200, 250, 300];
 
@@ -14,6 +16,8 @@ type Step = 1 | 2 | 3 | 4 | 5;
 interface OrderData {
     orderNumber: string;
     amount: number;
+    paidAmount: number;
+    promoApplied: boolean;
     senderName: string;
     senderEmail: string;
     deliveryMethod: string;
@@ -43,6 +47,8 @@ export default function GutscheineContent() {
     const [sendVoucherAsPDF, setSendVoucherAsPDF] = useState(false);
 
     const getAmount = () => selectedAmount || parseInt(customAmount) || 0;
+    const promoActive = useVoucherPromo();
+    const getVoucherValue = (amount: number) => promoActive ? getVoucherValueWithBonus(amount) : amount;
 
     // Bank-Details laden für PDF-Einstellung
     useEffect(() => {
@@ -174,7 +180,9 @@ export default function GutscheineContent() {
 
             const orderData = {
                 orderNumber: voucher.order_number,
-                amount: voucher.amount,
+                amount: Number(voucher.amount),
+                paidAmount: Number(result.paidAmount ?? amount),
+                promoApplied: result.promoApplied === true,
                 senderName: voucher.sender_name,
                 senderEmail: voucher.sender_email,
                 deliveryMethod: voucher.delivery_method
@@ -185,7 +193,7 @@ export default function GutscheineContent() {
             setOrderSuccess(true);
             trackConversionEvent(ConversionEvents.VOUCHER_PURCHASE, {
                 event_label: "gutscheine",
-                value: orderData.amount,
+                value: orderData.paidAmount,
                 currency: "EUR",
             });
 
@@ -231,10 +239,21 @@ export default function GutscheineContent() {
                                     <span className="text-gray-600">Bestellnummer:</span>
                                     <span className="font-medium">{orderData.orderNumber}</span>
                                 </div>
+                                {orderData.promoApplied && (
+                                    <div className="flex justify-between">
+                                        <span className="text-gray-600">Zu überweisen:</span>
+                                        <span className="font-medium">€{orderData.paidAmount}</span>
+                                    </div>
+                                )}
                                 <div className="flex justify-between">
                                     <span className="text-gray-600">Gutschein-Wert:</span>
                                     <span className="font-medium text-xl">€{orderData.amount}</span>
                                 </div>
+                                {orderData.promoApplied && (
+                                    <p className="text-sm text-right text-emerald-700">
+                                        🎁 inkl. €{orderData.amount - orderData.paidAmount} Weihnachtsbonus
+                                    </p>
+                                )}
                                 <div className="flex justify-between">
                                     <span className="text-gray-600">Versandart:</span>
                                     <span className="font-medium flex items-center gap-2">
@@ -363,7 +382,13 @@ export default function GutscheineContent() {
                                             }}>
                                                 €{amount}
                                             </div>
-                                            <p className="text-sm text-gray-600 font-light">Gutschein</p>
+                                            {promoActive ? (
+                                                <p className="text-sm font-medium text-emerald-700">
+                                                    🎁 Wert €{getVoucherValueWithBonus(amount)}
+                                                </p>
+                                            ) : (
+                                                <p className="text-sm text-gray-600 font-light">Gutschein</p>
+                                            )}
                                         </button>
                                     ))}
                                 </div>
@@ -386,6 +411,11 @@ export default function GutscheineContent() {
                                         />
                                     </div>
                                     <p className="text-sm text-gray-500 mt-2">Mindestbetrag: €25</p>
+                                    {promoActive && parseInt(customAmount) >= 25 && (
+                                        <p className="text-sm font-medium mt-2 text-emerald-700">
+                                            🎁 Ihr Gutschein ist €{getVoucherValueWithBonus(parseInt(customAmount))} wert (+{VOUCHER_PROMO.bonusPercent}&nbsp;%)
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         )}
@@ -611,10 +641,21 @@ export default function GutscheineContent() {
                                     <div className="bg-gray-50 rounded-xl p-6 mb-8">
                                         <h3 className="text-lg font-medium mb-4 text-gray-900">Ihre Bestellung</h3>
                                         <div className="space-y-3">
+                                            {promoActive && (
+                                                <div className="flex justify-between">
+                                                    <span className="text-gray-600">Sie zahlen:</span>
+                                                    <span className="font-medium">€{getAmount()}</span>
+                                                </div>
+                                            )}
                                             <div className="flex justify-between">
                                                 <span className="text-gray-600">Gutschein-Wert:</span>
-                                                <span className="font-medium text-xl">€{getAmount()}</span>
+                                                <span className="font-medium text-xl">€{getVoucherValue(getAmount())}</span>
                                             </div>
+                                            {promoActive && (
+                                                <p className="text-sm text-right text-emerald-700">
+                                                    🎁 inkl. {VOUCHER_PROMO.bonusPercent}&nbsp;% Weihnachtsbonus (+€{getVoucherValue(getAmount()) - getAmount()})
+                                                </p>
+                                            )}
                                             <div className="flex justify-between">
                                                 <span className="text-gray-600">Liefermethode:</span>
                                                 <span className="font-medium flex items-center gap-2">
@@ -659,7 +700,7 @@ export default function GutscheineContent() {
                                             <div>
                                                 <h3 className="text-lg font-medium mb-2 text-blue-900">Zahlung per Überweisung</h3>
                                                 <p className="text-blue-700 mb-2">
-                                                    Nach Ihrer Bestellung erhalten Sie eine E-Mail mit den Überweisungsdaten.
+                                                    Nach Ihrer Bestellung erhalten Sie eine E-Mail mit den Überweisungsdaten{promoActive ? ` – Sie überweisen nur €${getAmount()}` : ""}.
                                                 </p>
                                                 <p className="text-sm text-blue-600">
                                                     {deliveryMethod === "email"

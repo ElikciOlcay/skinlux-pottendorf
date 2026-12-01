@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { AdminAuth, AdminVouchers, type AdminAccess } from "@/lib/supabase-auth";
 import { Voucher } from "@/lib/supabase";
+import { getPaidAmountForBonusVoucher, VOUCHER_PROMO } from "@/lib/voucher-promo";
 
 interface BankDetails {
     bankName: string;
@@ -1484,6 +1485,11 @@ export default function VouchersPage() {
                                         <div className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                                             Rest: €{Number(voucher.remaining_amount ?? voucher.amount).toFixed(0)}
                                         </div>
+                                        {getPaidAmountForBonusVoucher(voucher) !== null && (
+                                            <div className={`text-xs mt-1 font-medium ${theme === 'dark' ? 'text-amber-300' : 'text-amber-700'}`}>
+                                                Bezahlt: €{getPaidAmountForBonusVoucher(voucher)} (+{VOUCHER_PROMO.bonusPercent}% Bonus)
+                                            </div>
+                                        )}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="flex items-center space-x-2">

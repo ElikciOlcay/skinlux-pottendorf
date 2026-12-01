@@ -6,6 +6,7 @@ import ChristmasBanner from "@/components/christmas/ChristmasBanner";
 import Footer from "@/components/layout/Footer";
 import ChatWidget from "@/components/chat/ChatWidget";
 import NewsWidget from "@/components/ui/NewsWidget";
+import VoucherPromoPopup from "@/components/ui/VoucherPromoPopup";
 import ConversionTracker from "@/components/analytics/ConversionTracker";
 import MetaPixel from "@/components/analytics/MetaPixel";
 
@@ -48,6 +49,7 @@ export default function ConditionalLayout({ children }: ConditionalLayoutProps) 
             <Footer />
             <NewsWidget />
             <ChatWidget />
+            <VoucherPromoPopup />
             <MetaPixel />
             <ConversionTracker />
         </>

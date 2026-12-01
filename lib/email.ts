@@ -12,7 +12,8 @@ function getResendClient() {
 
 export interface VoucherEmailData {
     voucherCode: string;
-    amount: number;
+    amount: number; // Gutscheinwert (bei Aktion inkl. Bonus)
+    paidAmount?: number; // Zu überweisender Betrag, nur gesetzt wenn ein Aktions-Bonus gilt
     senderName: string;
     senderEmail: string;
     senderPhone?: string;
@@ -257,7 +258,7 @@ export class EmailService {
             const result = await resend.emails.send({
                 from: fromEmail,
                 to: [adminEmail],
-                subject: `Neue Gutschein-Bestellung - €${data.amount}`,
+                subject: `Neue Gutschein-Bestellung - €${data.paidAmount ?? data.amount}${data.paidAmount ? ` (Wert €${data.amount} inkl. Bonus)` : ''}`,
                 html: emailContent,
             });
 
@@ -490,16 +491,27 @@ export class EmailService {
                             <span class="detail-value">${data.message}</span>
                         </div>
                         ` : ''}
+                        ${data.paidAmount ? `
+                        <div class="detail-row">
+                            <span class="detail-label">Zu zahlen:</span>
+                            <span class="detail-value">€${data.paidAmount}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Gutschein-Wert:</span>
+                            <span class="detail-value"><strong>€${data.amount}</strong> (inkl. €${data.amount - data.paidAmount} Weihnachtsbonus 🎁)</span>
+                        </div>
+                        ` : `
                         <div class="detail-row">
                             <span class="detail-label">Betrag:</span>
                             <span class="detail-value">€${data.amount}</span>
                         </div>
+                        `}
                     </div>
                     
                     <div class="important">
                         <h4>💳 Zahlungsinformationen</h4>
                         <p><strong>Status:</strong> Zahlung ausstehend</p>
-                        <p><strong>Bitte überweisen Sie den Betrag von €${data.amount} auf folgendes Konto:</strong></p>
+                        <p><strong>Bitte überweisen Sie den Betrag von €${data.paidAmount ?? data.amount} auf folgendes Konto:</strong></p>
                         
                         <div style="background-color: white; border-radius: 8px; padding: 20px; margin: 15px 0; border: 1px solid #e5e7eb;">
                             <table style="width: 100%; border-collapse: collapse;">
@@ -601,6 +613,12 @@ export class EmailService {
                         
                         <div class="amount">€${data.amount}</div>
                         <div class="voucher-code">${data.voucherCode}</div>
+                        ${data.paidAmount ? `
+                        <div class="detail-row">
+                            <span class="detail-label">Überweisungsbetrag:</span>
+                            <span class="detail-value"><strong>€${data.paidAmount}</strong> (Gutschein-Wert €${data.amount} inkl. Aktions-Bonus)</span>
+                        </div>
+                        ` : ''}
                         
                         <div class="detail-row">
                             <span class="detail-label">Bestellnummer:</span>

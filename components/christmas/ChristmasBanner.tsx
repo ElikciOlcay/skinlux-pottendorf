@@ -11,6 +11,7 @@ import {
     christmasCountdownLabel,
     isChristmasActive,
 } from "@/lib/campaigns/weihnachten";
+import { VOUCHER_PROMO, isVoucherPromoActive } from "@/lib/voucher-promo";
 
 const STORAGE_KEY = "christmasBannerDismissed";
 const HEIGHT_CSS_VAR = "--promo-banner-height";
@@ -21,11 +22,13 @@ export default function ChristmasBanner() {
     const [isMounted, setIsMounted] = useState(false);
     const [isDismissed, setIsDismissed] = useState(false);
     const [countdown, setCountdown] = useState("");
+    const [promoActive, setPromoActive] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         setIsMounted(true);
         setCountdown(christmasCountdownLabel());
+        setPromoActive(isVoucherPromoActive());
         try {
             setIsDismissed(window.sessionStorage.getItem(STORAGE_KEY) === "true");
         } catch {
@@ -102,11 +105,19 @@ export default function ChristmasBanner() {
                                 className="tracking-[0.18em] uppercase font-normal"
                                 style={{ color: CHRISTMAS_THEME.goldSoft }}
                             >
-                                <span className="sm:hidden">Geschenkidee</span>
-                                <span className="hidden sm:inline">Weihnachtsgeschenk gesucht?</span>
+                                {promoActive ? (
+                                    <>+{VOUCHER_PROMO.bonusPercent}% geschenkt</>
+                                ) : (
+                                    <>
+                                        <span className="sm:hidden">Geschenkidee</span>
+                                        <span className="hidden sm:inline">Weihnachtsgeschenk gesucht?</span>
+                                    </>
+                                )}
                             </span>
                             <span className="hidden sm:inline">
-                                {" · "}Verschenken Sie einen Skinlux Gutschein
+                                {promoActive
+                                    ? ` · Wir legen ${VOUCHER_PROMO.bonusPercent} % auf jeden Gutschein drauf – nur bis ${VOUCHER_PROMO.endLabel}`
+                                    : " · Verschenken Sie einen Skinlux Gutschein"}
                             </span>
                             {countdown ? (
                                 <span className="hidden lg:inline opacity-70">{" · "}{countdown}</span>

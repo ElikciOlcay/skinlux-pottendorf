@@ -1,12 +1,17 @@
 "use client";
 
-import { SHORE_BOOKING_URL } from "@/lib/booking";
+import { SHORE_BOOKING_URL, getShoreBookingUrl } from "@/lib/booking";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
-import { ArrowLeft, Sparkles, Heart, Check, Clock, Shield, Star, Award } from "lucide-react";
+import { ArrowLeft, Sparkles, Heart, Check, Clock, Shield, Award } from "lucide-react";
 import { useRef } from "react";
 import { FEATURES } from "@/lib/features";
 import FacialsOverview from "./FacialsOverview";
+import EntryOffers from "./EntryOffers";
+import { FACIALS_FAQ } from "./faq";
+
+const WELCOME_FACIAL_URL = getShoreBookingUrl("website", { utm_content: "welcome-facial" });
+const HAUTANALYSE_URL = getShoreBookingUrl("website", { utm_content: "kostenlose-hautanalyse" });
 
 export default function SignatureFacialsContent() {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -28,23 +33,23 @@ export default function SignatureFacialsContent() {
         {
             icon: Heart,
             title: "Individuelle Erfahrung",
-            description: "Jede Behandlung ist ein einzigartiges Erlebnis für Ihre Haut",
+            description: "Jede Behandlung wird auf deine Haut und ihre aktuellen Bedürfnisse abgestimmt",
             stat: "100%",
             statLabel: "Individuell"
         },
         {
             icon: Clock,
             title: "Premium Zeit",
-            description: "90 Minuten pure Entspannung und intensive Hautrevitalisierung",
+            description: "Rund 90 Minuten Zeit für deine Haut – inklusive Beratung und Pflegeempfehlung",
             stat: "1:30",
             statLabel: "Stunden"
         },
         {
             icon: Shield,
-            title: "Bewährte Ergebnisse",
-            description: "Bewährte Methoden für sichtbare und langanhaltende Ergebnisse",
-            stat: "98%",
-            statLabel: "Zufriedenheit"
+            title: "Ehrliche Beratung",
+            description: "Wir empfehlen dir nur, was deine Haut wirklich braucht – ohne Verkaufsdruck",
+            stat: "1:1",
+            statLabel: "Persönlich"
         }
     ];
 
@@ -84,7 +89,7 @@ export default function SignatureFacialsContent() {
     return (
         <main className="min-h-screen bg-white">
             {/* Hero Section */}
-            <section ref={containerRef} className="relative min-h-screen flex items-center overflow-hidden">
+            <section ref={containerRef} className="relative lg:min-h-screen flex items-center overflow-hidden pb-16 lg:pb-0">
                 {/* Background Pattern */}
                 <motion.div
                     style={{ y }}
@@ -111,33 +116,25 @@ export default function SignatureFacialsContent() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.8 }}
                         >
-                            <div className="flex items-center gap-6 mb-8">
-                                <div className="inline-flex items-center gap-2 px-4 py-2">
-                                    <Sparkles className="w-4 h-4" style={{ color: 'var(--color-secondary)' }} />
-                                    <span className="text-sm font-light tracking-wider uppercase text-gray-600">
-                                        Exklusive Kollektion
-                                    </span>
-                                </div>
-                                <span className="text-sm text-gray-600 font-light">
-                                    Circadia Professional
-                                </span>
-                            </div>
+                            <p className="text-sm font-light tracking-[0.2em] uppercase text-gray-600 mb-6">
+                                Gesichtsbehandlungen in Pottendorf
+                            </p>
 
-                            <h1 className="text-5xl md:text-6xl lg:text-7xl font-light mb-8 leading-tight" text-black>
-                                Premium<br />
-                                <span style={{ color: 'var(--color-secondary)' }}>Facials</span>
+                            <h1 className="text-4xl md:text-5xl lg:text-6xl font-light mb-8 leading-tight text-black">
+                                Schöne Haut beginnt damit,{" "}
+                                <span style={{ color: 'var(--color-secondary)' }}>sie zu verstehen.</span>
                             </h1>
 
                             <p className="text-xl text-gray-600 font-light mb-8 leading-relaxed">
-                                Erleben Sie unsere exklusiven Premium Treatments.
-                                Jede Behandlung ist ein maßgeschneidertes 90-Minuten Erlebnis für Ihre Haut.
+                                Individuelle Gesichtsbehandlungen, digitale Hautanalyse und professionelle
+                                Wirkstoffkosmetik – abgestimmt auf deine Haut.
                             </p>
 
                             <div className="grid grid-cols-3 gap-4 mb-10">
                                 {[
-                                    { icon: Check, text: "90 Minuten" },
+                                    { icon: Check, text: "Hautanalyse" },
                                     { icon: Check, text: "Individuell" },
-                                    { icon: Check, text: "Luxuriös" }
+                                    { icon: Check, text: "Circadia" }
                                 ].map((item, index) => (
                                     <motion.div
                                         key={index}
@@ -154,30 +151,29 @@ export default function SignatureFacialsContent() {
 
                             <div className="flex flex-col sm:flex-row gap-4">
                                 <a
-                                    href={SHORE_BOOKING_URL}
+                                    href={HAUTANALYSE_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="btn-primary inline-flex items-center justify-center text-lg px-8 py-4"
+                                    data-entry-offer="kostenlose-hautanalyse"
+                                    className="btn-primary inline-flex items-center justify-center text-sm px-8 py-4"
                                 >
-                                    Termin buchen
+                                    Kostenlose Hautanalyse buchen
                                 </a>
                                 <a
-                                    href="#preise"
-                                    className="btn-secondary inline-flex items-center justify-center text-lg px-8 py-4"
+                                    href="#welcome-facial"
+                                    className="btn-secondary inline-flex items-center justify-center text-sm px-8 py-4"
                                 >
-                                    Preise ansehen
+                                    Welcome Facial · 119 €
                                 </a>
                             </div>
 
-                            {/* Exclusive Badge */}
                             <motion.p
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 transition={{ duration: 0.8, delay: 0.6 }}
                                 className="mt-6 text-sm text-gray-600 font-light"
                             >
-                                <span className="inline-block w-2 h-2 bg-secondary rounded-full mr-2"></span>
-                                Exklusive Circadia Professional Treatments
+                                Unverbindlich und individuell
                             </motion.p>
                         </motion.div>
 
@@ -199,44 +195,33 @@ export default function SignatureFacialsContent() {
                                     poster="/images/treatments/signature-facials.jpg"
                                 />
                                 <div className="absolute -inset-4 border-2 border-secondary opacity-20 rounded-xl" />
-                                <div className="absolute top-6 right-6 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg">
-                                    <p className="text-sm font-light">Premium Kollektion</p>
-                                </div>
                             </div>
                         </motion.div>
                     </div>
                 </div>
             </section>
 
-            {/* Stats Section */}
-            <section className="py-20 bg-black text-white">
+            {/* Einstieg für Neukunden */}
+            <section id="einstieg" className="py-20 bg-white scroll-mt-20">
                 <div className="container">
-                    <div className="grid md:grid-cols-4 gap-8">
-                        {[
-                            { number: "5", label: "Premium Behandlungen", icon: Heart },
-                            { number: "90", label: "Minuten Luxus", icon: Clock },
-                            { number: "5★", label: "Premium Service", icon: Award },
-                            { number: "100%", label: "Individuell", icon: Star }
-                        ].map((stat, index) => (
-                            <motion.div
-                                key={stat.label}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.6, delay: index * 0.1 }}
-                                className="text-center"
-                            >
-                                <stat.icon className="w-8 h-8 mx-auto mb-4" style={{ color: 'var(--color-secondary)' }} />
-                                <div className="text-4xl font-light mb-2">{stat.number}</div>
-                                <div className="text-sm font-light text-gray-400">{stat.label}</div>
-                            </motion.div>
-                        ))}
+                    <div className="text-center mb-12 max-w-2xl mx-auto">
+                        <span className="text-sm font-light tracking-[0.3em] uppercase text-gray-500 mb-4 block">
+                            Neu bei Skinlux?
+                        </span>
+                        <h2 className="text-4xl md:text-5xl font-light mb-6 text-black">
+                            Der <span style={{ color: 'var(--color-secondary)' }}>Einstieg</span> für Neukunden
+                        </h2>
+                        <p className="text-lg text-gray-600 font-light">
+                            Du weißt noch nicht, welche Behandlung zu dir passt? Starte mit einem dieser beiden Angebote –
+                            wir finden gemeinsam heraus, was deine Haut braucht.
+                        </p>
                     </div>
+                    <EntryOffers welcomeUrl={WELCOME_FACIAL_URL} analysisUrl={HAUTANALYSE_URL} />
                 </div>
             </section>
 
             {/* Vorteile */}
-            <section className="py-20 bg-white">
+            <section className="py-20 bg-gray-50">
                 <div className="container">
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
@@ -246,9 +231,9 @@ export default function SignatureFacialsContent() {
                         className="text-center mb-16"
                     >
                         <span className="text-sm font-light tracking-[0.3em] uppercase text-gray-500 mb-4 block">
-                            Warum Premium
+                            Warum Skinlux
                         </span>
-                        <h2 className="text-4xl md:text-5xl font-light mb-6" text-black>
+                        <h2 className="text-4xl md:text-5xl font-light mb-6 text-black">
                             Der <span style={{ color: 'var(--color-secondary)' }}>Unterschied</span>
                         </h2>
                     </motion.div>
@@ -261,7 +246,7 @@ export default function SignatureFacialsContent() {
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                                className="flex gap-6 p-8 border border-gray-100 hover:border-secondary/30 transition-colors group"
+                                className="flex gap-6 p-8 bg-white border border-gray-100 hover:border-secondary/30 transition-colors group"
                             >
                                 <div
                                     className="w-16 h-16 flex-shrink-0 flex items-center justify-center"
@@ -275,7 +260,7 @@ export default function SignatureFacialsContent() {
                                 </div>
                                 <div className="flex-1">
                                     <div className="flex items-start justify-between mb-3">
-                                        <h3 className="text-xl font-light" text-black>
+                                        <h3 className="text-xl font-light text-black">
                                             {vorteil.title}
                                         </h3>
                                         <div className="text-right">
@@ -298,7 +283,7 @@ export default function SignatureFacialsContent() {
             </section>
 
             {/* Behandlungsablauf */}
-            <section className="py-20 bg-gray-50">
+            <section className="py-20 bg-white">
                 <div className="container">
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
@@ -310,7 +295,7 @@ export default function SignatureFacialsContent() {
                         <span className="text-sm font-light tracking-[0.3em] uppercase text-gray-500 mb-4 block">
                             So läuft es ab
                         </span>
-                        <h2 className="text-4xl md:text-5xl font-light mb-6" text-black>
+                        <h2 className="text-4xl md:text-5xl font-light mb-6 text-black">
                             Der <span style={{ color: 'var(--color-secondary)' }}>Behandlungsablauf</span>
                         </h2>
                     </motion.div>
@@ -335,7 +320,7 @@ export default function SignatureFacialsContent() {
                                     {schritt.step}
                                 </div>
                                 <div className="flex-1 pt-2">
-                                    <h3 className="text-xl font-light mb-2" text-black>
+                                    <h3 className="text-xl font-light mb-2 text-black">
                                         {schritt.title}
                                     </h3>
                                     <p className="text-gray-600 font-light">
@@ -359,14 +344,26 @@ export default function SignatureFacialsContent() {
                         className="text-center mb-16"
                     >
                         <span className="text-sm font-light tracking-[0.3em] uppercase text-gray-500 mb-4 block">
-                            Investition
+                            Behandlungen & Preise
                         </span>
-                        <h2 className="text-4xl md:text-5xl font-light mb-6" text-black>
-                            Premium <span style={{ color: 'var(--color-secondary)' }}>Preise</span>
+                        <h2 className="text-4xl md:text-5xl font-light mb-6 text-black">
+                            Was braucht <span style={{ color: 'var(--color-secondary)' }}>deine Haut?</span>
                         </h2>
+                        <p className="text-lg text-gray-600 font-light max-w-2xl mx-auto">
+                            Wähle nach deinem Hautbedürfnis – Behandlung, Preis und alle Details findest du direkt darunter.
+                        </p>
                     </motion.div>
 
                     <FacialsOverview bookingUrl={SHORE_BOOKING_URL} />
+
+                    <div className="max-w-5xl mx-auto mt-8 p-6 md:p-8 bg-gray-50 border border-gray-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <p className="text-lg font-light text-black">
+                            Unsicher? Starte mit der kostenlosen Hautanalyse oder dem Welcome Facial.
+                        </p>
+                        <a href="#einstieg" className="btn-secondary inline-flex items-center justify-center flex-shrink-0">
+                            Zum Einstieg
+                        </a>
+                    </div>
 
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -375,7 +372,7 @@ export default function SignatureFacialsContent() {
                         transition={{ duration: 0.6, delay: 0.4 }}
                         className="max-w-4xl mx-auto mt-12 p-8 bg-gray-50 border border-gray-200"
                     >
-                        <h3 className="text-lg font-light mb-4" text-black>
+                        <h3 className="text-lg font-light mb-4 text-black">
                             Paket-Angebote
                         </h3>
                         <div className="grid md:grid-cols-2 gap-6">
@@ -401,6 +398,31 @@ export default function SignatureFacialsContent() {
             </section>
 
 
+            {/* FAQ */}
+            <section id="faq" className="py-20 bg-gray-50">
+                <div className="container">
+                    <div className="text-center mb-12">
+                        <span className="text-sm font-light tracking-[0.3em] uppercase text-gray-500 mb-4 block">
+                            Häufige Fragen
+                        </span>
+                        <h2 className="text-4xl md:text-5xl font-light text-black">
+                            Gut zu <span style={{ color: 'var(--color-secondary)' }}>wissen</span>
+                        </h2>
+                    </div>
+                    <div className="max-w-3xl mx-auto divide-y divide-gray-200 border-y border-gray-200">
+                        {FACIALS_FAQ.map((item) => (
+                            <details key={item.question} className="group py-5">
+                                <summary className="cursor-pointer list-none flex items-center justify-between gap-4 text-lg font-light text-black">
+                                    {item.question}
+                                    <span className="text-2xl leading-none text-gray-400 transition-transform group-open:rotate-45" aria-hidden>+</span>
+                                </summary>
+                                <p className="pt-3 text-gray-600 font-light leading-relaxed">{item.answer}</p>
+                            </details>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
             {/* Final CTA */}
             <section className="py-20 bg-black text-white text-center">
                 <div className="container">
@@ -412,19 +434,30 @@ export default function SignatureFacialsContent() {
                     >
                         <Award className="w-16 h-16 mx-auto mb-6" style={{ color: 'var(--color-secondary)' }} />
                         <h2 className="text-3xl md:text-4xl font-light mb-4 text-white">
-                            Erleben Sie den Premium Unterschied
+                            Finde heraus, was deine Haut braucht
                         </h2>
                         <p className="text-lg font-light text-gray-400 mb-8 max-w-2xl mx-auto">
-                            Professionelle Expertise in <span style={{ color: 'var(--color-secondary)' }}>exklusiven Gesichtsbehandlungen</span> mit Circadia Professional.
+                            Starte mit der kostenlosen Hautanalyse oder gönn dir gleich das Welcome Facial –
+                            im Studio Pottendorf, Dr. Heinz-Fischer-Straße 3/2.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <a
-                                href={SHORE_BOOKING_URL}
+                                href={HAUTANALYSE_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="btn-primary inline-flex items-center justify-center"
+                                data-entry-offer="kostenlose-hautanalyse"
+                                className="btn-primary inline-flex items-center justify-center py-4"
                             >
-                                <span style={{ color: 'var(--color-secondary)' }}>Exklusive</span> Beratung buchen
+                                Kostenlose Hautanalyse buchen
+                            </a>
+                            <a
+                                href={WELCOME_FACIAL_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-entry-offer="welcome-facial"
+                                className="inline-flex items-center justify-center px-6 py-4 border border-white/40 text-white text-xs font-light tracking-widest uppercase hover:bg-white hover:text-black transition-colors"
+                            >
+                                Welcome Facial · 119 €
                             </a>
                         </div>
                     </motion.div>
@@ -439,7 +472,7 @@ export default function SignatureFacialsContent() {
                             Weitere Behandlungen
                         </h2>
                         <p className="text-gray-600 font-light">
-                            Entdecken Sie unser vollständiges Behandlungsangebot
+                            Entdecke unser vollständiges Behandlungsangebot
                         </p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">

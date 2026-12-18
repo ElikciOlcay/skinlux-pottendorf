@@ -8,6 +8,10 @@ export interface FacialImage {
 export interface PremiumFacial {
     id: string;
     name: string;
+    /** Hautbedürfnis als Überschrift – Kundennutzen vor Behandlungsname. */
+    problem: string;
+    /** Ein Satz für die Übersichtskarte. */
+    summary: string;
     claim: string;
     price: number;
     priceNote?: string;
@@ -27,6 +31,8 @@ export const PREMIUM_FACIALS: readonly PremiumFacial[] = [
     {
         id: "luxelift",
         name: "LuxeLift Facial",
+        problem: "Straffung & Spannkraft",
+        summary: "Für ein glatter und straffer wirkendes Hautbild.",
         claim: "Straffung & Anti-Aging",
         price: 175,
         tags: ["Firming", "Lifting", "Anti-Aging"],
@@ -48,6 +54,8 @@ export const PREMIUM_FACIALS: readonly PremiumFacial[] = [
     {
         id: "c2o2",
         name: "C2O2 Facial",
+        problem: "Unreinheiten & Poren",
+        summary: "Für ölige, unreine und zu Unreinheiten neigende Haut.",
         claim: "Klärung & Sauerstoffaktivierung",
         price: 175,
         tags: ["Acne Care", "Purifying", "Oxygen"],
@@ -70,6 +78,8 @@ export const PREMIUM_FACIALS: readonly PremiumFacial[] = [
     {
         id: "calming",
         name: "Calming Facial",
+        problem: "Beruhigung & Balance",
+        summary: "Sanfte Pflege für empfindliche, zu Rötungen neigende Haut.",
         claim: "Beruhigung & Hautbalance",
         price: 175,
         tags: ["Sensitive Skin", "Calming", "Barrier Care"],
@@ -92,6 +102,8 @@ export const PREMIUM_FACIALS: readonly PremiumFacial[] = [
     {
         id: "radiance-4c",
         name: "Radiance 4C Facial",
+        problem: "Glow & Ebenmäßigkeit",
+        summary: "Vitamin-C-Pflege für einen strahlenderen, ebenmäßigen Teint.",
         claim: "Vitamin C & Glow",
         price: 175,
         tags: ["Brightening", "Vitamin C", "Radiance"],
@@ -111,6 +123,8 @@ export const PREMIUM_FACIALS: readonly PremiumFacial[] = [
     {
         id: "switch",
         name: "SWiCH™ Treatment",
+        problem: "Intensive Regeneration",
+        summary: "Gezielte Kur für anspruchsvolle, reife Haut.",
         claim: "Intensive Hautregeneration",
         price: 649,
         priceNote: "3er-Kur inkl. Nachbehandlung",
@@ -144,3 +158,17 @@ export const PREMIUM_FACIALS_OFFERS = PREMIUM_FACIALS.map((f) => ({
     priceCurrency: "EUR",
     availability: "https://schema.org/InStock",
 }));
+
+/** Einstiegsangebot für Neukund:innen (Briefing Ebru, 16.12.2026). */
+export const WELCOME_FACIAL = {
+    name: "Welcome Facial",
+    price: 119,
+    description:
+        "Du möchtest deiner Haut etwas Gutes tun, weißt aber nicht, welche Behandlung zu dir passt? Wir analysieren deine Haut ausführlich und stimmen deine erste Gesichtsbehandlung individuell auf ihre Bedürfnisse ab.",
+    includes: [
+        "Digitale Hautanalyse mit OBSERV® 520X",
+        "Individuelle Circadia-Gesichtsbehandlung",
+        "Persönliche Hautpflegeempfehlung",
+        "Empfehlung für weitere Behandlungen",
+    ],
+} as const;
